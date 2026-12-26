@@ -1,0 +1,31 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "title": "Charging station IP address",
+        "placeholder": "192.168.1.60",
+        "description": "LAN address of the Alfen Eve charging station. Find it in your router's device list."
+      },
+      "port": {
+        "type": "integer",
+        "title": "Modbus TCP port",
+        "default": 502,
+        "minimum": 1,
+        "maximum": 65535,
+        "advanced": true,
+        "description": "Modbus TCP port (Alfen serves on 502)."
+      },
+      "pollInterval": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 10,
+        "minimum": 2,
+        "maximum": 300,
+        "advanced": true,
+        "description": "How often to read the charger's Modbus registers."
+      }
+    }
+  }
+}

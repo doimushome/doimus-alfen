@@ -1,0 +1,35 @@
+{
+  "name": "doimus-alfen",
+  "version": "0.1.0",
+  "description": "Doimus plugin for Alfen Eve NG9xx EV chargers over Modbus TCP",
+  "license": "MIT",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-alfen.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-alfen/issues",
+  "homepage": "https://github.com/doimushome/doimus-alfen#readme",
+  "keywords": [
+    "doimus",
+    "plugin",
+    "alfen",
+    "eve",
+    "ev",
+    "charger",
+    "wallbox",
+    "modbus"
+  ],
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {}
+}

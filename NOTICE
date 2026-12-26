@@ -1,0 +1,16 @@
+doimus-alfen is an independent implementation for the Doimus native plugin API of
+the Alfen Eve NG9xx Modbus TCP interface. The implementation was written against
+the station's Modbus register map (register addresses, types and scaling, which
+are facts about the device).
+
+Protocol references:
+- Alfen Modbus Home Assistant integration (Apache-2.0) — https://github.com/ThaStealth/alfen_modbus
+  Copyright (c) ThaStealth contributors
+  Referred to the Home Assistant integration for the register map, mode-3 status mapping and setpoint renewal behaviour; independent reimplementation for the Doimus plugin API. No upstream code included.
+- alfen-modbus (Apache-2.0) — https://github.com/darkrain-nl/alfen-modbus
+  Copyright (c) darkrain-nl contributors
+  Referred to alfen-modbus for the typed register layout and setpoint validity rules; independent reimplementation for the Doimus plugin API. No upstream code included.
+
+The Doimus plugin API replaces Home Assistant's config flow and coordinator;
+the Modbus TCP client, state mapping and UI descriptor were written for Node.js
+and the Doimus hub.
