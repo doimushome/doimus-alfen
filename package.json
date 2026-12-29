@@ -1,6 +1,6 @@
 {
   "name": "doimus-alfen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Doimus plugin for Alfen Eve NG9xx EV chargers over Modbus TCP",
   "license": "MIT",
   "author": "Matteo Crippa",
