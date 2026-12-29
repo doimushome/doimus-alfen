@@ -19,7 +19,7 @@ function normalizeHost(host) {
     .replace(/\/+$/, "");
 }
 
-function round(value, places = 1) {
+function round(value, places) {
   const factor = 10 ** places;
   return Math.round(value * factor) / factor;
 }
@@ -220,9 +220,9 @@ class AlfenApi {
 }
 
 function mapAlfenData(identity, station, socketData) {
-  const info = identity && typeof identity === "object" ? identity : {};
-  const st = station && typeof station === "object" ? station : {};
-  const s = socketData && typeof socketData === "object" ? socketData : {};
+  const info = identity || {};
+  const st = station || {};
+  const s = socketData || {};
   const mode3 = String(s.mode3State || "").toUpperCase();
   const error = mode3.startsWith("E") || mode3.startsWith("F");
   let status = "unknown";

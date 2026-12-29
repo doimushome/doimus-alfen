@@ -83,11 +83,21 @@ function readConfig(raw) {
   };
 }
 
+function socketCountOf(station) {
+  return station.socketCount === 2 ? 2 : 1;
+}
+
 function deviceName(identity, socketCount, socket) {
   const base =
     (identity && identity.name && identity.name.trim()) ||
     (identity && identity.serial ? `Alfen ${identity.serial}` : "Alfen Charger");
   return socketCount > 1 ? `${base} S${socket}` : base;
+}
+
+function publish(current, deviceId, patch) {
+  try {
+    current.api.updateDeviceState(deviceId, patch);
+  } catch (_) {}
 }
 
 function failDevice(current, deviceId, meta, err) {
@@ -98,12 +108,10 @@ function failDevice(current, deviceId, meta, err) {
   } else {
     log("debug", `Read failed for ${meta.name}: ${message}`);
   }
-  try {
-    current.api.updateDeviceState(deviceId, {
-      online: false,
-      connector_status: "offline",
-    });
-  } catch (_) {}
+  publish(current, deviceId, {
+    online: false,
+    connector_status: "offline",
+  });
 }
 
 async function registerDevices(current, api) {
@@ -111,7 +119,7 @@ async function registerDevices(current, api) {
   const identity = await client.readIdentity();
   const station = await client.readStation();
   current.identity = identity;
-  const socketCount = station.socketCount === 2 ? 2 : 1;
+  const socketCount = socketCountOf(station);
 
   for (let socket = 1; socket <= socketCount; socket++) {
     const socketData = await client.readSocket(socket);
@@ -216,7 +224,7 @@ async function testConfig() {
     const client = makeClient(cfg);
     const identity = await client.readIdentity();
     const station = await client.readStation();
-    const socketCount = station.socketCount === 2 ? 2 : 1;
+    const socketCount = socketCountOf(station);
     const name = (identity.name && identity.name.trim()) || identity.serial || "Alfen charger";
     return { ok: true, message: `Connected — ${name} (${socketCount} socket(s)).` };
   } catch (err) {
@@ -240,9 +248,7 @@ async function handleCommand(deviceId, key, value) {
       const target = value ? meta.maxCurrentLimit || 32 : 0;
       await current.client.writeMaxCurrent(meta.socket, target);
       meta.heldSetpoint = target;
-      try {
-        current.api.updateDeviceState(deviceId, { on: Boolean(value), max_current: target });
-      } catch (_) {}
+      publish(current, deviceId, { on: Boolean(value), max_current: target });
     } else if (key === "max_current") {
       if (value === null || value === undefined || value === "") {
         throw new Error("Invalid current value");
@@ -256,16 +262,12 @@ async function handleCommand(deviceId, key, value) {
           : Math.max(6, Math.min(max, Math.round(requested * 10) / 10));
       await current.client.writeMaxCurrent(meta.socket, capped);
       meta.heldSetpoint = capped;
-      try {
-        current.api.updateDeviceState(deviceId, { max_current: capped, on: capped > 0 });
-      } catch (_) {}
+      publish(current, deviceId, { max_current: capped, on: capped > 0 });
     } else if (key === "phase_mode") {
       const mode = Number(value);
       if (mode !== 1 && mode !== 3) throw new Error("Invalid phase mode");
       await current.client.writePhaseMode(meta.socket, mode);
-      try {
-        current.api.updateDeviceState(deviceId, { phase_mode: mode });
-      } catch (_) {}
+      publish(current, deviceId, { phase_mode: mode });
     } else {
       return;
     }
